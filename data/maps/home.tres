@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="MapDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/map_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+hierarchy = {
+"world": {"name": "世界", "parent_id": "", "kind": "world"},
+"region": {"name": "住宅区", "parent_id": "world", "kind": "region"},
+"district": {"name": "街区", "parent_id": "region", "kind": "district"},
+"街道": {"name": "街道", "parent_id": "district", "kind": "outdoor_space"},
+"住宅": {"name": "住宅", "parent_id": "district", "kind": "building"},
+"一层": {"name": "一层", "parent_id": "住宅", "kind": "floor"},
+"basement": {"name": "地下室", "parent_id": "住宅", "kind": "floor"}
+}
+spaces = {
+"客厅": {"name": "客厅", "description": "住宅一层的起居空间，前门通向街道。", "tags": ["space:living_room", "env:indoors"], "parent_id": "一层"},
+"厨房": {"name": "厨房", "description": "住宅一层的厨房，玻璃窗朝向街道，楼梯通往地下储藏室。", "tags": ["space:kitchen", "env:indoors", "env:daylight"], "parent_id": "一层"},
+"卧室": {"name": "卧室", "description": "住宅一层的卧室。", "tags": ["space:bedroom", "env:indoors"], "parent_id": "一层"},
+"卫生间": {"name": "卫生间", "description": "住宅一层的卫生间。", "tags": ["space:bathroom", "env:indoors"], "parent_id": "一层"},
+"密室": {"name": "密室", "description": "住宅一层与客厅相邻的房间。", "tags": ["space:room", "env:indoors", "env:dim", "env:quiet"], "parent_id": "一层"},
+"街道": {"name": "街道", "description": "住宅外的街道，可从住宅立面观察周围。", "tags": ["space:street", "env:outdoors", "env:daylight"], "parent_id": "district"},
+"地下储藏室": {"name": "地下储藏室", "description": "住宅地下室的储藏空间，可由厨房楼梯到达。", "tags": ["space:storage", "env:indoors", "env:basement"], "parent_id": "basement"}
+}
+boundaries = {
+"living_kitchen": {"name": "客厅与厨房通道", "from_space": "客厅", "to_space": "厨房", "material": "open", "facility_type": "", "bidirectional": true, "travel_minutes": 10, "initial_phase": "open", "allowed_phases": ["open"], "visual": true},
+"living_bedroom": {"name": "客厅与卧室通道", "from_space": "客厅", "to_space": "卧室", "material": "open", "facility_type": "", "bidirectional": true, "travel_minutes": 10, "initial_phase": "open", "allowed_phases": ["open"], "visual": true},
+"living_bathroom": {"name": "客厅与卫生间通道", "from_space": "客厅", "to_space": "卫生间", "material": "open", "facility_type": "", "bidirectional": true, "travel_minutes": 10, "initial_phase": "open", "allowed_phases": ["open"], "visual": true},
+"kitchen_bedroom": {"name": "厨房与卧室通道", "from_space": "厨房", "to_space": "卧室", "material": "open", "facility_type": "", "bidirectional": true, "travel_minutes": 10, "initial_phase": "open", "allowed_phases": ["open"], "visual": true},
+"kitchen_bathroom": {"name": "厨房与卫生间通道", "from_space": "厨房", "to_space": "卫生间", "material": "open", "facility_type": "", "bidirectional": true, "travel_minutes": 10, "initial_phase": "open", "allowed_phases": ["open"], "visual": true},
+"bedroom_bathroom": {"name": "卧室与卫生间通道", "from_space": "卧室", "to_space": "卫生间", "material": "open", "facility_type": "", "bidirectional": true, "travel_minutes": 10, "initial_phase": "open", "allowed_phases": ["open"], "visual": true},
+"front_door": {"name": "前门", "from_space": "客厅", "to_space": "街道", "material": "wood", "facility_type": "door", "bidirectional": true, "travel_minutes": 2, "initial_phase": "closed", "allowed_phases": ["closed", "open", "broken"], "visual": false, "breakable": true, "locked": false},
+"basement_stairs": {"name": "地下室楼梯", "from_space": "厨房", "to_space": "地下储藏室", "material": "wood", "facility_type": "stairs", "bidirectional": true, "travel_minutes": 5, "initial_phase": "open", "allowed_phases": ["open"], "visual": true},
+"kitchen_window": {"name": "厨房玻璃窗", "from_space": "厨房", "to_space": "街道", "material": "glass", "facility_type": "window", "bidirectional": true, "travel_minutes": 2, "initial_phase": "intact", "allowed_phases": ["intact", "broken"], "visual": true, "breakable": true, "locked": false},
+"sealed_wall": {"name": "密室与客厅隔墙", "from_space": "密室", "to_space": "客厅", "material": "stone", "facility_type": "wall", "bidirectional": true, "travel_minutes": 10, "initial_phase": "intact", "allowed_phases": ["intact", "broken"], "visual": false, "breakable": true, "locked": false}
+}
+connectors = {
+"living_kitchen": {"name": "客厅与厨房通道", "boundary_id": "living_kitchen", "from_space": "客厅", "to_space": "厨房", "travel_minutes": 10},
+"living_bedroom": {"name": "客厅与卧室通道", "boundary_id": "living_bedroom", "from_space": "客厅", "to_space": "卧室", "travel_minutes": 10},
+"living_bathroom": {"name": "客厅与卫生间通道", "boundary_id": "living_bathroom", "from_space": "客厅", "to_space": "卫生间", "travel_minutes": 10},
+"kitchen_bedroom": {"name": "厨房与卧室通道", "boundary_id": "kitchen_bedroom", "from_space": "厨房", "to_space": "卧室", "travel_minutes": 10},
+"kitchen_bathroom": {"name": "厨房与卫生间通道", "boundary_id": "kitchen_bathroom", "from_space": "厨房", "to_space": "卫生间", "travel_minutes": 10},
+"bedroom_bathroom": {"name": "卧室与卫生间通道", "boundary_id": "bedroom_bathroom", "from_space": "卧室", "to_space": "卫生间", "travel_minutes": 10},
+"basement_stairs": {"name": "地下室楼梯", "boundary_id": "basement_stairs", "from_space": "厨房", "to_space": "地下储藏室", "travel_minutes": 5},
+"front_door": {"name": "破门通道", "boundary_id": "front_door", "from_space": "客厅", "to_space": "街道", "travel_minutes": 2},
+"kitchen_window": {"name": "破窗通道", "boundary_id": "kitchen_window", "from_space": "厨房", "to_space": "街道", "travel_minutes": 2},
+"sealed_wall": {"name": "隔墙破洞", "boundary_id": "sealed_wall", "from_space": "密室", "to_space": "客厅", "travel_minutes": 10}
+}
+exterior_views = {
+"residence_front": {"name": "住宅立面", "description": "住宅的外墙、窗户和前门构成街道一侧的立面。", "visible_from": ["街道"], "building_id": "住宅"}
+}
+facilities = {
+"sofa": {"name": "沙发", "space": "客厅", "facility_kind": "sofa"},
+"radio": {"name": "收音机", "space": "客厅", "facility_kind": "radio"},
+"bed": {"name": "床", "space": "卧室", "facility_kind": "bed"},
+"toilet": {"name": "马桶", "space": "卫生间", "facility_kind": "toilet"},
+"wash": {"name": "洗浴设施", "space": "卫生间", "facility_kind": "wash"},
+"stove": {"name": "灶台", "space": "厨房", "facility_kind": "stove"}
+}

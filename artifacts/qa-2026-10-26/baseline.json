@@ -1,0 +1,57 @@
+[
+  {
+    "test": "building_smoke.gd",
+    "exit": 0,
+    "status": "PASS"
+  },
+  {
+    "test": "expanded_systems_smoke.gd",
+    "exit": 0,
+    "status": "PASS"
+  },
+  {
+    "test": "items_corpse_smoke.gd",
+    "exit": 0,
+    "status": "PASS"
+  },
+  {
+    "test": "life_expansion_smoke.gd",
+    "exit": 0,
+    "status": "PASS"
+  },
+  {
+    "test": "map_world_smoke.gd",
+    "exit": 0,
+    "status": "PASS"
+  },
+  {
+    "test": "needs_smoke.gd",
+    "exit": 0,
+    "status": "PASS"
+  },
+  {
+    "test": "physiology_smoke.gd",
+    "exit": 0,
+    "status": "PASS"
+  },
+  {
+    "test": "prototype_smoke.gd",
+    "exit": 0,
+    "status": "PASS"
+  },
+  {
+    "test": "sealed_room_smoke.gd",
+    "exit": 0,
+    "status": "PASS"
+  },
+  {
+    "test": "social_rules_smoke.gd",
+    "exit": 0,
+    "status": "PASS"
+  },
+  {
+    "test": "traits_crisis_smoke.gd",
+    "exit": 0,
+    "status": "PASS"
+  }
+]

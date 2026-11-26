@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+exec codex -C "$project_dir" -m gpt-6-luna -c 'model_reasoning_effort="xhigh"' "$@"

@@ -1,0 +1,39 @@
+[
+	{
+		"bread_remaining": 0,
+		"case": "NPC during player rest",
+		"id": "QA-R1",
+		"npc_hunger": 56,
+		"status": "RESOLVED"
+	},
+	{
+		"case": "goal after successful social event",
+		"goal_unchanged": false,
+		"id": "QA-R2",
+		"status": "RESOLVED"
+	},
+	{
+		"case": "dine appointment without food",
+		"elapsed": 0,
+		"hunger_change": 0,
+		"id": "QA-R3",
+		"status": "RESOLVED",
+		"status_after": "broken"
+	},
+	{
+		"case": "relationship stages produce identical social behavior",
+		"id": "QA-R4",
+		"identical": false,
+		"results": [
+			{
+				"last_event": "第1天 08:20  阿禾对柏表达了闲聊的意图；双方心情变化 +4 / +3，关系变化 +2。",
+				"stage": 0
+			},
+			{
+				"last_event": "第1天 08:10  阿禾处于心理防备阶段，对柏态度克制冷淡；对方退开，气氛显得疏离（固化冷淡循环）。",
+				"stage": 2
+			}
+		],
+		"status": "RESOLVED"
+	}
+]

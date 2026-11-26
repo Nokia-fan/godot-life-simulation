@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+item_id = "raw_meat"
+display_name = "生人肉"
+category = "food"
+max_stack = 20
+hunger_relief = 30
+energy_gain = 4
+base_enjoyment = -8
+hygiene_cost = 10
+ingredient_tags = PackedStringArray("人肉", "生肉")
