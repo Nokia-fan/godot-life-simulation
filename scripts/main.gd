@@ -1,10 +1,17 @@
 extends Control
 
+const REVIEW_NEEDS := {"hunger": "饥饿", "fatigue": "疲劳", "bladder": "排泄", "hygiene_need": "卫生需求"}
+
 var simulation: LifeSimulation = LifeSimulation.new()
 var clock_label: Label
 var world_label: RichTextLabel
 var actors_label: RichTextLabel
 var log_label: RichTextLabel
+var review_button: Button
+var review_slider: HSlider
+var review_label: RichTextLabel
+var review_heading: Label
+var review_pages: Array[String] = []
 var hand_toggle: CheckButton
 var foot_toggle: CheckButton
 var mouth_toggle: CheckButton
@@ -138,11 +145,30 @@ func _build_interface() -> void:
 	columns.add_child(right_panel)
 	var right_content := VBoxContainer.new()
 	right_panel.add_child(right_content)
-	right_content.add_child(_make_section_label("生活事件与关系剧情记录"))
+	var history_row := HBoxContainer.new()
+	right_content.add_child(history_row)
+	review_heading = _make_section_label("生活事件与关系剧情记录")
+	review_heading.custom_minimum_size.x = 155
+	review_heading.add_theme_color_override("font_color", Color("7dd3fc"))
+	history_row.add_child(review_heading)
+	review_slider = HSlider.new()
+	review_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	review_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	review_slider.value_changed.connect(_show_review_page)
+	review_slider.tooltip_text = "最左侧为总览，左右方向键逐步查看，Home 返回总览"
+	history_row.add_child(review_slider)
+	review_button = Button.new()
+	review_button.toggle_mode = true
+	review_button.toggled.connect(_toggle_review)
+	history_row.add_child(review_button)
+	review_label = _make_text_area(200)
+	review_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_content.add_child(review_label)
 	log_label = _make_text_area(200)
 	log_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	log_label.scroll_following = true
 	right_content.add_child(log_label)
+	_toggle_review(false)
 
 	action_tabs = TabContainer.new()
 	page.add_child(action_tabs)
@@ -345,6 +371,7 @@ func _on_player_rest_floor() -> void:
 
 
 func _on_building_demo() -> void:
+	review_pages.clear()
 	simulation.reset_building_demo()
 	simulation.set_player_control("an", false)
 	_sync_toggles()
@@ -368,6 +395,7 @@ func _on_boundary(action: String) -> void:
 
 func _on_save() -> void:
 	if not simulation.save_game():
+		review_button.button_pressed = false
 		log_label.text += "\n保存失败：共享盘存档未写入。"
 		return
 	_render()
@@ -375,8 +403,10 @@ func _on_save() -> void:
 
 func _on_load() -> void:
 	if not simulation.load_game():
+		review_button.button_pressed = false
 		log_label.text += "\n读档失败：尚无有效存档，当前场景保留。"
 		return
+	review_pages.clear()
 	_sync_toggles()
 	_render()
 
@@ -451,9 +481,79 @@ func _on_step() -> void:
 
 
 func _on_run_many() -> void:
-	for index in range(100 if simulation.scenario == "封闭房间试验" else 10):
+	var count := 100 if simulation.scenario == "封闭房间试验" else 10
+	var start := _review_state()
+	var before := start
+	review_pages = [""]
+	for index in count:
+		var first_event := simulation.events.size()
 		simulation.step()
+		var after := _review_state()
+		var events := simulation.events.slice(first_event)
+		var detail := "本步没有新增事件。" if events.is_empty() else "\n".join(events)
+		review_pages.append(_review_changes(before, after) + "\n\n" + detail)
+		before = after
+	review_pages[0] = _review_changes(start, before) + "\n\n拖动上方滑块或用方向键逐步查看事件，按 Home 返回总览。"
 	_render()
+	review_slider.max_value = count
+	review_slider.set_value_no_signal(0)
+	review_button.button_pressed = true
+
+
+func _review_state() -> Dictionary:
+	var state := {"minute": simulation.minute, "time": "第%d天 %s" % [
+		int(simulation.minute / 1440) + 1, simulation.time_text()]}
+	for id in ["an", "bo"]:
+		var actor: Dictionary = simulation.actors[id]
+		state[id] = {}
+		for key in ["name", "location", "life_state", "mood"] + REVIEW_NEEDS.keys():
+			state[id][key] = actor[key]
+	return state
+
+
+func _review_changes(before: Dictionary, after: Dictionary) -> String:
+	var lines: Array[String] = ["%s → %s  ·  共 %d 分钟" % [
+		before.time, after.time, after.minute - before.minute]]
+	for id in ["an", "bo"]:
+		var a: Dictionary = before[id]
+		var b: Dictionary = after[id]
+		var place: String = a.location if a.location == b.location else "%s → %s" % [a.location, b.location]
+		var status := ""
+		if b.life_state == "dead":
+			status = " · 已故" if a.life_state == "dead" else " · 去世"
+		if a.mood != b.mood:
+			status += "  ·  心情 %d→%d" % [a.mood, b.mood]
+		lines.append("\n%s  ·  %s%s" % [a.name, place, status])
+		var changes: Array[String] = []
+		for key in REVIEW_NEEDS:
+			if a[key] != b[key]:
+				changes.append("%s %d→%d" % [REVIEW_NEEDS[key], a[key], b[key]])
+		lines.append("　".join(changes) if not changes.is_empty() else "四项需求未变")
+	return "\n".join(lines)
+
+
+func _toggle_review(active: bool) -> void:
+	log_label.visible = not active
+	review_label.visible = active
+	review_button.text = "返回日志" if active else "行动回顾"
+	review_slider.visible = active and not review_pages.is_empty()
+	if not active:
+		review_label.text = ""
+		review_heading.text = "生活事件与关系剧情记录"
+	elif review_pages.is_empty():
+		review_heading.text = "行动回顾"
+		review_label.text = "还没有连续推进记录。点击“连续推进”即可查看两人的变化。"
+	else:
+		_show_review_page(review_slider.value)
+		review_slider.grab_focus()
+
+
+func _show_review_page(value: float) -> void:
+	var page := int(value)
+	var count := review_pages.size() - 1
+	review_heading.text = "连推 %d 步 · 总览" % count if page == 0 else "第 %d / %d 步" % [page, count]
+	review_label.text = review_pages[page]
+	review_label.scroll_to_line(0)
 
 
 func _on_add_food() -> void:
@@ -463,6 +563,7 @@ func _on_add_food() -> void:
 
 
 func _on_reset() -> void:
+	review_pages.clear()
 	simulation.reset()
 	simulation.set_player_control("an", false)
 	_sync_toggles()
@@ -470,6 +571,7 @@ func _on_reset() -> void:
 
 
 func _on_sealed_room() -> void:
+	review_pages.clear()
 	simulation.reset_sealed_room()
 	simulation.set_player_control("an", false)
 	_sync_toggles()
@@ -573,6 +675,7 @@ func _on_pass_day() -> void:
 
 
 func _render() -> void:
+	review_button.button_pressed = false
 	var state: Dictionary = simulation.snapshot()
 	run_many_button.text = "连续推进 100 次" if str(state["scenario"]) == "封闭房间试验" else "连续推进 10 次"
 	var current_player_name: String = str(state["actors"][simulation.player_actor_id]["name"]) if not simulation.player_actor_id.is_empty() else "无"
