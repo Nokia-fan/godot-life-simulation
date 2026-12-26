@@ -5,6 +5,18 @@ var failures: int = 0
 
 func _initialize() -> void:
 	var simulation := LifeSimulation.new()
+	simulation.actors["an"]["location"] = "卧室"
+	simulation.mark_dead("an", "测试")
+	var nearby := simulation.item_world.spawn("book", 1, "room", "卧室")
+	var carried := simulation.item_world.spawn("book", 1, "actor", "bo")
+	var relic := simulation.item_world.spawn("book", 1, "actor", "an")
+	var before := simulation.snapshot()
+	_expect(not simulation.pick_up_item("bo", nearby), "睡眠中不能拾取房间物品")
+	_expect(not simulation.drop_item("bo", carried), "睡眠中不能放下随身物品")
+	_expect(not simulation.take_item_from_corpse("bo", "an", relic), "睡眠中不能取走遗物")
+	_expect(simulation.snapshot() == before, "拒绝睡眠中的物品转移不改变世界状态和时间")
+
+	simulation.reset()
 	var state: Dictionary = simulation.snapshot()
 	_expect(_count(state, "book", "room", "客厅") == 1, "故事书位于客厅")
 	var book_id: int = _first_id(state, "book", "room", "客厅")
