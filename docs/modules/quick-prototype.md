@@ -52,6 +52,10 @@
 
 界面只通过模拟器入口执行动作。`_sync_toggles` 使角色选择、身体/目标/托管开关与状态一致；三类场景重置均恢复阿禾完全手动。邀请栏只显示当前对象可回应的邀请；模拟器也校验受邀者身份。
 
+### 行动回顾
+
+界面脚本 `main.gd` 的 `_on_run_many` 仍调用 10 次或密室的 100 次 `step`。每步前记录事件数组长度，结束后只取新追加的原文。`_review_state` 读取时钟、两人地点、生死、心情与四项需求，`_review_changes` 比较起点和终点。界面缓存一页总览与每步文字，`_show_review_page` 只切换显示内容。回顾不写入模拟器或存档。
+
 ## 验证
 
 分别运行 `tests/` 下的 `prototype_smoke.gd`、`needs_smoke.gd`、`items_corpse_smoke.gd`、`physiology_smoke.gd`、`sealed_room_smoke.gd`、`traits_crisis_smoke.gd`、`social_rules_smoke.gd` 和 `expanded_systems_smoke.gd`。测试覆盖动作门槛、需求耦合、物品/部位生命周期、残缺恐惧、房间污染、睡眠债、社交初印象、`xDy` 战斗、生食危机和营养耗尽。界面通过 `godot --headless --path . --quit-after 2` 检查加载，并用 1180×760 图形窗口检查布局。
