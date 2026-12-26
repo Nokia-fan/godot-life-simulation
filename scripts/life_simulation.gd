@@ -566,11 +566,9 @@ func add_food(room: String) -> bool:
 
 
 func pick_up_item(actor_id: String, instance_id: int) -> bool:
-	if not actors.has(actor_id):
+	if not _can_act(actor_id):
 		return false
 	var actor: Dictionary = actors[actor_id]
-	if str(actor["life_state"]) != "alive":
-		return false
 	var instance: Dictionary = item_world.get_instance(instance_id)
 	if instance.is_empty():
 		return false
@@ -591,11 +589,9 @@ func pick_up_item(actor_id: String, instance_id: int) -> bool:
 
 
 func drop_item(actor_id: String, instance_id: int) -> bool:
-	if not actors.has(actor_id):
+	if not _can_act(actor_id):
 		return false
 	var actor: Dictionary = actors[actor_id]
-	if str(actor["life_state"]) != "alive":
-		return false
 	var instance: Dictionary = item_world.get_instance(instance_id)
 	if instance.is_empty():
 		return false
@@ -613,12 +609,12 @@ func drop_item(actor_id: String, instance_id: int) -> bool:
 
 
 func take_item_from_corpse(actor_id: String, corpse_id: String, instance_id: int) -> bool:
-	if not actors.has(actor_id) or not actors.has(corpse_id):
+	if not _can_act(actor_id) or not actors.has(corpse_id):
 		return false
 	var actor: Dictionary = actors[actor_id]
 	var corpse: Dictionary = actors[corpse_id]
 	var instance: Dictionary = item_world.get_instance(instance_id)
-	if str(actor["life_state"]) != "alive" or str(corpse["life_state"]) != "dead":
+	if str(corpse["life_state"]) != "dead":
 		return false
 	if str(actor["location"]) != str(corpse["location"]) or instance.is_empty():
 		return false
